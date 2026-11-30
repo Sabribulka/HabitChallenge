@@ -10,6 +10,6 @@ public class GetChallengesHandler(IAppDbContext db, IMapper mapper): IRequestHan
 {
     public async Task<List<ChallengeDto>> Handle(GetChallengesQuery request, CancellationToken ct)
     {
-        return await db.Challenges.ProjectTo<ChallengeDto>(mapper.ConfigurationProvider).ToListAsync(ct);
+        return await db.Challenges.ProjectTo<ChallengeDto>(mapper.ConfigurationProvider).OrderByDescending(c => c.CreatedAt).ToListAsync(ct);
     }
 }

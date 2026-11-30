@@ -1,6 +1,34 @@
 @HabitChallenge.Api_HostAddress = http://localhost:5088
 
-GET {{HabitChallenge.Api_HostAddress}}/weatherforecast/
-Accept: application/json
+### 
+POST {{HabitChallenge.Api_HostAddress}}/api/challenges
+Content-Type: application/json
+
+{
+  "title": "Challenge",
+  "description": "Challenge description",
+  "durationDays": 30,
+  "pointsReward": 100
+}
+
+> {%
+    client.global.set("challengeId", response.body);
+%}
+### Get all challenges
+GET {{HabitChallenge.Api_HostAddress}}/api/challenges
+### Get challenge by id
+GET {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
+
+### 
+PUT {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
+Content-Type: application/json
+
+{
+  "title": "Edited Challenge",
+  "description": "New description",
+  "durationDays": 25,
+  "pointsReward": 200
+}
 
 ###
+DELETE {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
