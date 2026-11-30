@@ -1,7 +1,7 @@
-@HabitChallenge.Api_HostAddress = http://localhost:5088
+@baseUrl = http://localhost:5088
 
-### 
-POST {{HabitChallenge.Api_HostAddress}}/api/challenges
+### Create challenge
+POST {{baseUrl}}/api/challenges
 Content-Type: application/json
 
 {
@@ -15,12 +15,12 @@ Content-Type: application/json
     client.global.set("challengeId", response.body);
 %}
 ### Get all challenges
-GET {{HabitChallenge.Api_HostAddress}}/api/challenges
+GET {{baseUrl}}/api/challenges
 ### Get challenge by id
-GET {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
+GET {{baseUrl}}/api/challenges/{{challengeId}}
 
-### 
-PUT {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
+### Update challenge by id
+PUT {{baseUrl}}/api/challenges/{{challengeId}}
 Content-Type: application/json
 
 {
@@ -30,5 +30,15 @@ Content-Type: application/json
   "pointsReward": 200
 }
 
-###
-DELETE {{HabitChallenge.Api_HostAddress}}/api/challenges/{{challengeId}}
+### Delete challenge
+DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+
+### Get challenge by id after delete
+GET {{baseUrl}}/api/challenges/{{challengeId}}
+Content-Type: application/json
+
+> {%
+    client.test("Returns 404", function () {
+        client.assert(response.status === 404, "Expected 404, got " + response.status);
+    });
+%}

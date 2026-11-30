@@ -14,45 +14,42 @@ namespace HabitChallenge.Api.Controllers;
 [Route("api/challenges")]
 public class ChallengesController(ISender sender) : ControllerBase
 {
-        [HttpPost]
-       public async Task<ActionResult<Guid>> Post(CreateChallengeCommand request, CancellationToken ct)
-        {
-            var result = await sender.Send(request, ct);
-            return CreatedAtAction(nameof(GetById), new { id = result}, result);
-        }
-        
-        
-        [HttpGet]
-        public async Task<ActionResult<List<ChallengeDto>>> Get(CancellationToken ct)
-        {
-            var list = await sender.Send(new GetChallengesQuery(), ct);
-            
-            return Ok(list);
-        }
-        
-        [HttpGet("{id:guid}")]
-        public async Task<ActionResult<ChallengeDto>> GetById(Guid id, CancellationToken ct)
-        {
-            var result = await sender.Send(new GetChallengeByIdQuery(id), ct);
-            
-            return result == null ? NotFound() : Ok(result);
-            
-        }
+    [HttpPost]
+    public async Task<ActionResult<Guid>> Post(CreateChallengeCommand request, CancellationToken ct)
+    {
+        var result = await sender.Send(request, ct);
+        return CreatedAtAction(nameof(GetById), new { id = result }, result);
+    }
 
-        [HttpPut("{id:guid}")]
-        public async Task<IActionResult> Put(Guid id, UpdateChallengeRequest request, CancellationToken ct)
-        {
-            var result = await sender.Send(new UpdateChallengeCommand(id, request.Title, request.Description, request.DurationDays, request.PointsReward), ct);
+    [HttpGet]
+    public async Task<ActionResult<List<ChallengeDto>>> Get(CancellationToken ct)
+    {
+        var list = await sender.Send(new GetChallengesQuery(), ct);
 
-            return result ? NoContent() : NotFound();
-        }
-        
-        
-        [HttpDelete("{id:guid}")]
-        public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
-        {
-            var result = await sender.Send(new DeleteChallengeCommand(id), ct);
+        return Ok(list);
+    }
 
-            return result ? NoContent() : NotFound();
-        }
+    [HttpGet("{id:guid}")]
+    public async Task<ActionResult<ChallengeDto>> GetById(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new GetChallengeByIdQuery(id), ct);
+
+        return result == null ? NotFound() : Ok(result);
+    }
+
+    [HttpPut("{id:guid}")]
+    public async Task<IActionResult> Put(Guid id, UpdateChallengeRequest request, CancellationToken ct)
+    {
+        var result = await sender.Send(new UpdateChallengeCommand(id, request.Title, request.Description, request.DurationDays, request.PointsReward), ct);
+
+        return result ? NoContent() : NotFound();
+    }
+
+    [HttpDelete("{id:guid}")]
+    public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
+    {
+        var result = await sender.Send(new DeleteChallengeCommand(id), ct);
+
+        return result ? NoContent() : NotFound();
+    }
 }
