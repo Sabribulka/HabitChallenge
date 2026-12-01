@@ -42,3 +42,20 @@ Content-Type: application/json
         client.assert(response.status === 404, "Expected 404, got " + response.status);
     });
 %}
+### Create challenge with bad body
+POST {{baseUrl}}/api/challenges
+Content-Type: application/json
+
+{
+  "title": "Title",
+  "description": "",
+  "durationDays": -5,
+  "pointsReward": 0
+}
+
+> {%
+
+    client.test("Returns 500", function () {
+        client.assert(response.status === 500, "Expected 500, got " + response.status);
+    });
+%}
