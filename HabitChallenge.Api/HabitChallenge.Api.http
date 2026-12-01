@@ -54,8 +54,42 @@ Content-Type: application/json
 }
 
 > {%
+    client.test("Returns 400", function () {
+        client.assert(response.status === 400, "Expected 400, got " + response.status);
+        client.assert(response.body.errors.DurationDays !== undefined);
+    });
+    
+%}
+### Create another challenge
+POST {{baseUrl}}/api/challenges
+Content-Type: application/json
 
-    client.test("Returns 500", function () {
-        client.assert(response.status === 500, "Expected 500, got " + response.status);
+{
+  "title": "Challenge 2",
+  "description": "Challenge description",
+  "durationDays": 100,
+  "pointsReward": 50
+}
+
+> {%
+    client.global.set("challengeId", response.body);
+%}
+### Update challenge with bad body
+PUT {{baseUrl}}/api/challenges/{{challengeId}}
+Content-Type: application/json
+
+{
+  "title": "Edited Challenge",
+  "description": "New description",
+  "durationDays": 370,
+  "pointsReward": 200
+}
+> {%
+    client.test("Returns 400", function () {
+        client.assert(response.status === 400, "Expected 400, got " + response.status);
+        client.assert(response.body.errors.DurationDays !== undefined);
     });
 %}
+
+### Delete another challenge
+DELETE {{baseUrl}}/api/challenges/{{challengeId}}

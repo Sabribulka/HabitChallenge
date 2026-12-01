@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using HabitChallenge.Api.ExceptionHandlers;
 using HabitChallenge.Application;
 using HabitChallenge.Infrastructure;
 
@@ -13,7 +14,13 @@ builder.Services.AddApplication();
 
 builder.Services.AddSwaggerGen();
 
+// ExceptionHandlers
+builder.Services.AddProblemDetails();
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+
 var app = builder.Build();
+app.UseExceptionHandler();   
 
 // Swagger
 if (app.Environment.IsDevelopment())
