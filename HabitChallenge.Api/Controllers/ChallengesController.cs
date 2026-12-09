@@ -5,6 +5,8 @@ using HabitChallenge.Application.Challenges.Commands.DeleteChallenge;
 using HabitChallenge.Application.Challenges.Commands.UpdateChallenge;
 using HabitChallenge.Application.Challenges.Queries.GetChallengeById;
 using HabitChallenge.Application.Challenges.Queries.GetChallenges;
+using HabitChallenge.Application.Common.Errors;
+using LanguageExt.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -34,7 +36,7 @@ public class ChallengesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new GetChallengeByIdQuery(id), ct);
 
-        return result == null ? NotFound() : Ok(result);
+        return result.Match<ActionResult<ChallengeDto>>(challengeDto => Ok(challengeDto), () => NotFound());
     }
 
     [HttpPut("{id:guid}")]
@@ -42,7 +44,7 @@ public class ChallengesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new UpdateChallengeCommand(id, request.Title, request.Description, request.DurationDays, request.PointsReward), ct);
 
-        return result ? NoContent() : NotFound();
+        return result.Match<IActionResult>(Right: _ => NoContent(), Left: ToErrorResult);
     }
 
     [HttpDelete("{id:guid}")]
@@ -50,6 +52,16 @@ public class ChallengesController(ISender sender) : ControllerBase
     {
         var result = await sender.Send(new DeleteChallengeCommand(id), ct);
 
-        return result ? NoContent() : NotFound();
+        return result.Match<IActionResult>(Right: _ => NoContent(), Left: ToErrorResult);
+    }
+
+    private IActionResult ToErrorResult(Error error)
+    {
+        switch (error)
+        {
+            case NotFoundError:
+                return Problem(detail: error.Message, statusCode: StatusCodes.Status404NotFound);
+            default: return Problem(statusCode: StatusCodes.Status500InternalServerError);
+        }
     }
 }

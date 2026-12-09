@@ -93,3 +93,29 @@ Content-Type: application/json
 
 ### Delete another challenge
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+
+### Update challenge with not existing id
+PUT {{baseUrl}}/api/challenges/{{challengeId}}
+Content-Type: application/json
+
+{
+  "title": "Edited Challenge",
+  "description": "New description",
+  "durationDays": 350,
+  "pointsReward": 200
+}
+> {%
+    client.test("Returns 404", function () {
+        client.assert(response.status === 404, "Expected 404, got " + response.status);
+        client.assert(response.body.detail.length);
+    });
+%}
+
+### Delete challenge with not existing id
+DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+
+> {%
+    client.test("Returns 404", function () {
+        client.assert(response.status === 404, "Expected 404, got " + response.status);
+    });
+%}
