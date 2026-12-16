@@ -6,6 +6,7 @@ using HabitChallenge.Application.Challenges.Commands.UpdateChallenge;
 using HabitChallenge.Application.Challenges.Queries.GetChallengeById;
 using HabitChallenge.Application.Challenges.Queries.GetChallenges;
 using HabitChallenge.Application.Common.Errors;
+using HabitChallenge.Application.Common.Models;
 using LanguageExt.Common;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
@@ -24,11 +25,11 @@ public class ChallengesController(ISender sender) : ControllerBase
     }
 
     [HttpGet]
-    public async Task<ActionResult<List<ChallengeDto>>> Get(CancellationToken ct)
+    public async Task<ActionResult<PagedResult<ChallengeDto>>> Get([FromQuery] int page = 1, [FromQuery] int pageSize = 20, CancellationToken ct = default)
     {
-        var list = await sender.Send(new GetChallengesQuery(), ct);
+        var result = await sender.Send(new GetChallengesQuery(page, pageSize), ct);
 
-        return Ok(list);
+        return Ok(result);
     }
 
     [HttpGet("{id:guid}")]

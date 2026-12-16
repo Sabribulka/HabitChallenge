@@ -119,3 +119,55 @@ DELETE {{baseUrl}}/api/challenges/{{challengeId}}
         client.assert(response.status === 404, "Expected 404, got " + response.status);
     });
 %}
+### Create challenge for pagination»
+POST {{baseUrl}}/api/challenges
+Content-Type: application/json
+
+{
+  "title": "Challenge 2",
+  "description": "Challenge description",
+  "durationDays": 10,
+  "pointsReward": 50
+}
+> {%
+    client.global.set("challengeId", response.body);
+%}
+### Create another challenge for pagination»
+POST {{baseUrl}}/api/challenges
+Content-Type: application/json
+
+{
+  "title": "Challenge 3",
+  "description": "Challenge description",
+  "durationDays": 15,
+  "pointsReward": 500
+}
+> {%
+    client.global.set("secondChallengeId", response.body);
+%}
+
+### Get two challenges with pagination
+GET {{baseUrl}}/api/challenges?page=1&pageSize=2
+
+> {%
+    client.test("Returns 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body.items.length === 2);
+        client.assert(response.body.totalCount > 0);
+    });
+%}
+
+### Get challenges with wrong pageSize
+GET {{baseUrl}}/api/challenges?pageSize=0
+
+> {%
+    client.test("Returns 400", function () {
+        client.assert(response.status === 400);
+        client.assert(response.body.errors.PageSize !== undefined);
+    });
+%}
+
+### Delete challenge after creating
+DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+### Delete another challenge after creating
+DELETE {{baseUrl}}/api/challenges/{{secondChallengeId}}
