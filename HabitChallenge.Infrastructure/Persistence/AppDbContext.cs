@@ -1,10 +1,13 @@
 using HabitChallenge.Application.Common.Interfaces;
 using HabitChallenge.Domain.Entities;
+using HabitChallenge.Infrastructure.Identity;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace HabitChallenge.Infrastructure.Persistence;
 
-public class AppDbContext : DbContext, IAppDbContext
+public class AppDbContext : IdentityDbContext<ApplicationUser, IdentityRole<Guid>, Guid>, IAppDbContext
 {
     public AppDbContext(DbContextOptions<AppDbContext> dbContextOptions): base(dbContextOptions)
     {
@@ -14,6 +17,7 @@ public class AppDbContext : DbContext, IAppDbContext
     
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder
             .ApplyConfigurationsFromAssembly(typeof(AppDbContext).Assembly);
     }
