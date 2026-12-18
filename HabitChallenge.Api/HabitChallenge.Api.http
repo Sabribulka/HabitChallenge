@@ -171,3 +171,68 @@ GET {{baseUrl}}/api/challenges?pageSize=0
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
 ### Delete another challenge after creating
 DELETE {{baseUrl}}/api/challenges/{{secondChallengeId}}
+
+// AUTH
+### Register
+< {%
+    client.global.set("testEmail", "httptest-" + Date.now() + "@example.com");
+%}
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "Password24!"
+}
+
+> {%
+    client.test("Returns 201", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body !== undefined);
+    });
+%}
+### Register the same user
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "Password2pipi4!"
+}
+
+> {%
+    client.test("Returns 409", function () {
+        client.assert(response.status === 409);
+        client.assert(response.body.detail !== undefined);
+    });
+%}
+### Register with too short password
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "correctEmail@example.com",
+  "password": "Pass"
+}
+
+> {%
+    client.test("Returns 400", function () {
+        client.assert(response.status === 400);
+        client.assert(response.body.errors.PasswordTooShort !== undefined);
+    });
+%}
+### Register with incorrect email
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "test2gmail.com",
+  "password": "Password24!"
+}
+
+> {%
+    client.test("Returns 400", function () {
+        client.assert(response.status === 400);
+        client.assert(response.body.errors.Email !== undefined);
+    });
+%}
