@@ -1,3 +1,4 @@
+using HabitChallenge.Application.Auth;
 using HabitChallenge.Application.Common.Errors;
 using HabitChallenge.Application.Common.Interfaces;
 using LanguageExt;
@@ -30,5 +31,17 @@ public class IdentityService(UserManager<ApplicationUser> userManager) : IIdenti
         return isDuplicateEmailError
             ? new ConflictError($"A user with email {user.Email} already exists")
             : new BadRequestError("Registration failed", errors);
+    }
+
+    public async Task<Either<Error, AuthUser>> Login(string email, string password)
+    {
+        var user = await userManager.FindByEmailAsync(email);
+
+        if (user is null || !await userManager.CheckPasswordAsync(user, password))
+        {
+            return new UnauthorizedError("Email or password is incorrect");
+        }
+        
+        return new AuthUser(user.Id, user.Email!);
     }
 }

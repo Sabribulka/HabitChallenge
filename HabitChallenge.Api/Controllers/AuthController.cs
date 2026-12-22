@@ -1,3 +1,5 @@
+using HabitChallenge.Application.Auth;
+using HabitChallenge.Application.Auth.Commands.Login;
 using HabitChallenge.Application.Auth.Commands.Register;
 using HabitChallenge.Application.Common.Errors;
 using LanguageExt.Common;
@@ -18,12 +20,22 @@ public class AuthController(ISender sender) : ControllerBase
         return result.Match<ActionResult>(Right: id => Created((string?)null,  id), error => ToErrorResult(error));
     }
     
+    [HttpPost("login")]
+    public async Task<ActionResult<AuthJwtToken>> Post(LoginCommand request, CancellationToken ct)
+    {
+        var result = await sender.Send(request, ct);
+        
+        return result.Match<ActionResult>(Right: token => Ok(token), error => ToErrorResult(error));
+    }
+    
     private ActionResult ToErrorResult(Error error)
     {
         switch (error)
         {
             case ConflictError:
                 return Problem(detail: error.Message, statusCode: StatusCodes.Status409Conflict);
+            case UnauthorizedError:
+                return Problem(detail: error.Message, statusCode: StatusCodes.Status401Unauthorized);
             case BadRequestError badRequest:
                 foreach (var badRequestError in badRequest.Errors)
                 {
