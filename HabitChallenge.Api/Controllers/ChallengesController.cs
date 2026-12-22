@@ -9,6 +9,7 @@ using HabitChallenge.Application.Common.Errors;
 using HabitChallenge.Application.Common.Models;
 using LanguageExt.Common;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace HabitChallenge.Api.Controllers;
@@ -18,6 +19,7 @@ namespace HabitChallenge.Api.Controllers;
 public class ChallengesController(ISender sender) : ControllerBase
 {
     [HttpPost]
+    [Authorize]
     public async Task<ActionResult<Guid>> Post(CreateChallengeCommand request, CancellationToken ct)
     {
         var result = await sender.Send(request, ct);
@@ -41,6 +43,7 @@ public class ChallengesController(ISender sender) : ControllerBase
     }
 
     [HttpPut("{id:guid}")]
+    [Authorize]
     public async Task<IActionResult> Put(Guid id, UpdateChallengeRequest request, CancellationToken ct)
     {
         var result = await sender.Send(new UpdateChallengeCommand(id, request.Title, request.Description, request.DurationDays, request.PointsReward), ct);
@@ -49,6 +52,7 @@ public class ChallengesController(ISender sender) : ControllerBase
     }
 
     [HttpDelete("{id:guid}")]
+    [Authorize]
     public async Task<IActionResult> Delete(Guid id, CancellationToken ct)
     {
         var result = await sender.Send(new DeleteChallengeCommand(id), ct);

@@ -20,7 +20,9 @@ builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
 var app = builder.Build();
-app.UseExceptionHandler();   
+app.UseExceptionHandler();
+app.UseStatusCodePages();
+
 
 // Swagger
 if (app.Environment.IsDevelopment())
@@ -33,6 +35,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseHttpsRedirection();
 
+app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapControllers();

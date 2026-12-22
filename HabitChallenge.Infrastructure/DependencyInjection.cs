@@ -1,10 +1,13 @@
+using System.Text;
 using HabitChallenge.Application.Common.Interfaces;
 using HabitChallenge.Infrastructure.Identity;
 using HabitChallenge.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.IdentityModel.Tokens;
 
 namespace HabitChallenge.Infrastructure;
 
@@ -30,6 +33,21 @@ public static class DependencyInjection
             .Bind(configuration.GetSection("Jwt"))
             .ValidateDataAnnotations()
             .ValidateOnStart();
+
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+        {
+            var jwtOptions = configuration.GetSection("Jwt").Get<JwtOptions>();
+            var signingKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions!.Key));
+            
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                IssuerSigningKey = signingKey,
+                ValidAudience = jwtOptions.Audience,
+                ValidIssuer = jwtOptions.Issuer,
+            };
+
+            options.MapInboundClaims = false;
+        });
 
         services.AddSingleton<IJwtTokenGenerator, JwtTokenGenerator>();
 
