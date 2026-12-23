@@ -4,6 +4,7 @@ using HabitChallenge.Application.Common.Interfaces;
 using LanguageExt;
 using LanguageExt.Common;
 using Microsoft.AspNetCore.Identity;
+using static LanguageExt.Prelude;
 
 namespace HabitChallenge.Infrastructure.Identity;
 
@@ -43,5 +44,24 @@ public class IdentityService(UserManager<ApplicationUser> userManager) : IIdenti
         }
         
         return new AuthUser(user.Id, user.Email!);
+    }
+    
+    public async Task<Either<Error, Unit>> Delete(Guid id)
+    {
+        var user = await userManager.FindByIdAsync(id.ToString());
+
+        if (user == null)
+        {
+            return new NotFoundError("There is no user");
+        }
+        
+        var result = await userManager.DeleteAsync(user);
+        
+        if (result.Succeeded)
+        {
+            return unit;
+        }
+
+        return new ConflictError("A user already deleted");
     }
 }

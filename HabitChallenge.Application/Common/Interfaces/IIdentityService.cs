@@ -8,4 +8,5 @@ public interface IIdentityService
 {
     Task<Either<Error, Guid>> Create(string email, string password);
     Task<Either<Error, AuthUser>> Login(string email, string password);
+    Task<Either<Error, Unit>> Delete(Guid id);
 }
