@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using HabitChallenge.Api.ExceptionHandlers;
 using HabitChallenge.Application;
 using HabitChallenge.Infrastructure;
+using Microsoft.OpenApi;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,7 +13,27 @@ builder.Services.AddControllers().AddJsonOptions((o) => o.JsonSerializerOptions.
 builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddApplication();
 
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
+    {
+        Type = SecuritySchemeType.Http,
+        Scheme = "Bearer",
+        BearerFormat = "JWT"
+    });
+    
+    options.AddSecurityRequirement(document =>
+    {
+        return
+            new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecuritySchemeReference("Bearer", document),
+                    []
+                }
+            };
+    });
+});
 
 // ExceptionHandlers
 builder.Services.AddProblemDetails();
