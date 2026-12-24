@@ -1,8 +1,45 @@
 @baseUrl = http://localhost:5088
 
+// AUTH
+### Register
+< {%
+    client.global.set("testEmail", "httptest-" + Date.now() + "@example.com");
+%}
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "Password24!"
+}
+
+> {%
+    client.test("Returns 201", function () {
+        client.assert(response.status === 201);
+        client.assert(response.body !== undefined);
+    });
+%}
+
+### Login
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "Password24!"
+}
+
+> {%
+    client.test("Returns 200", function () {
+        client.assert(response.status === 200);
+        client.assert(response.body !== undefined);
+    });
+    client.global.set("token", response.body.accessToken);
+%}
 ### Create challenge
 POST {{baseUrl}}/api/challenges
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Challenge",
@@ -12,6 +49,10 @@ Content-Type: application/json
 }
 
 > {%
+    client.test("Returns 201", function () {
+        client.assert(response.status === 201);
+    });
+    
     client.global.set("challengeId", response.body);
 %}
 ### Get all challenges
@@ -22,6 +63,7 @@ GET {{baseUrl}}/api/challenges/{{challengeId}}
 ### Update challenge by id
 PUT {{baseUrl}}/api/challenges/{{challengeId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Edited Challenge",
@@ -32,6 +74,7 @@ Content-Type: application/json
 
 ### Delete challenge
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+Authorization: Bearer {{token}}
 
 ### Get challenge by id after delete
 GET {{baseUrl}}/api/challenges/{{challengeId}}
@@ -45,6 +88,7 @@ Content-Type: application/json
 ### Create challenge with bad body
 POST {{baseUrl}}/api/challenges
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Title",
@@ -60,9 +104,26 @@ Content-Type: application/json
     });
     
 %}
+### Create challenge without token
+POST {{baseUrl}}/api/challenges
+Content-Type: application/json
+
+{
+  "title": "Title",
+  "description": "Description",
+  "durationDays": 30,
+  "pointsReward": 30
+}
+
+> {%
+    client.test("Returns 401", function () {
+        client.assert(response.status === 401, "Expected 401, got " + response.status);
+    });
+%}
 ### Create another challenge
 POST {{baseUrl}}/api/challenges
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Challenge 2",
@@ -77,6 +138,7 @@ Content-Type: application/json
 ### Update challenge with bad body
 PUT {{baseUrl}}/api/challenges/{{challengeId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Edited Challenge",
@@ -93,10 +155,12 @@ Content-Type: application/json
 
 ### Delete another challenge
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+Authorization: Bearer {{token}}
 
 ### Update challenge with not existing id
 PUT {{baseUrl}}/api/challenges/{{challengeId}}
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Edited Challenge",
@@ -113,6 +177,7 @@ Content-Type: application/json
 
 ### Delete challenge with not existing id
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+Authorization: Bearer {{token}}
 
 > {%
     client.test("Returns 404", function () {
@@ -122,6 +187,7 @@ DELETE {{baseUrl}}/api/challenges/{{challengeId}}
 ### Create challenge for pagination»
 POST {{baseUrl}}/api/challenges
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Challenge 2",
@@ -135,6 +201,7 @@ Content-Type: application/json
 ### Create another challenge for pagination»
 POST {{baseUrl}}/api/challenges
 Content-Type: application/json
+Authorization: Bearer {{token}}
 
 {
   "title": "Challenge 3",
@@ -169,28 +236,12 @@ GET {{baseUrl}}/api/challenges?pageSize=0
 
 ### Delete challenge after creating
 DELETE {{baseUrl}}/api/challenges/{{challengeId}}
+Authorization: Bearer {{token}}
+
 ### Delete another challenge after creating
 DELETE {{baseUrl}}/api/challenges/{{secondChallengeId}}
+Authorization: Bearer {{token}}
 
-// AUTH
-### Register
-< {%
-    client.global.set("testEmail", "httptest-" + Date.now() + "@example.com");
-%}
-POST {{baseUrl}}/api/auth/register
-Content-Type: application/json
-
-{
-  "email": "{{testEmail}}",
-  "password": "Password24!"
-}
-
-> {%
-    client.test("Returns 201", function () {
-        client.assert(response.status === 201);
-        client.assert(response.body !== undefined);
-    });
-%}
 ### Register the same user
 POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
@@ -234,5 +285,39 @@ Content-Type: application/json
     client.test("Returns 400", function () {
         client.assert(response.status === 400);
         client.assert(response.body.errors.Email !== undefined);
+    });
+%}
+
+### Delete user
+DELETE {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Returns 204", function () {
+        client.assert(response.status === 204);
+    });
+%}
+### Login after deleting user
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "{{testEmail}}",
+  "password": "Password24!"
+}
+
+> {%
+    client.test("Returns 401", function () {
+        client.assert(response.status === 401);
+    });
+%}
+
+### Delete user again
+DELETE {{baseUrl}}/api/auth/me
+Authorization: Bearer {{token}}
+
+> {%
+    client.test("Returns 404", function () {
+        client.assert(response.status === 404);
     });
 %}
