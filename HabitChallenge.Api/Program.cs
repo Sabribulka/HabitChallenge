@@ -1,6 +1,8 @@
 using System.Text.Json.Serialization;
 using HabitChallenge.Api.ExceptionHandlers;
+using HabitChallenge.Api.Services;
 using HabitChallenge.Application;
+using HabitChallenge.Application.Common.Interfaces;
 using HabitChallenge.Infrastructure;
 using Microsoft.OpenApi;
 
@@ -39,6 +41,9 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddProblemDetails();
 builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
 builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<ICurrentUser, CurrentUser>();
+
 
 var app = builder.Build();
 app.UseExceptionHandler();

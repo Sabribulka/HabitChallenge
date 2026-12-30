@@ -1,4 +1,3 @@
-using System.Security.Claims;
 using HabitChallenge.Application.Auth;
 using HabitChallenge.Application.Auth.Commands.Delete;
 using HabitChallenge.Application.Auth.Commands.Login;
@@ -35,12 +34,7 @@ public class AuthController(ISender sender) : ControllerBase
     [Authorize]
     public async Task<ActionResult> Delete(CancellationToken ct)
     {
-        if (!Guid.TryParse(User.FindFirstValue("sub"), out var gid))
-        {
-            return Unauthorized();
-        }
-        
-        var result = await sender.Send(new DeleteCommand(gid), ct);
+        var result = await sender.Send(new DeleteCommand(), ct);
         
         return result.Match<ActionResult>(Right: _ => NoContent(), error => ToErrorResult(error));
     }

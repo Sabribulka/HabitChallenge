@@ -7,12 +7,15 @@ using Unit = LanguageExt.Unit;
 
 namespace HabitChallenge.Application.Auth.Commands.Delete;
 
-public class DeleteHandler(IIdentityService identityService) : IRequestHandler<DeleteCommand, Either<Error, Unit>>
+public class DeleteHandler(IIdentityService identityService, ICurrentUser currentUser) : IRequestHandler<DeleteCommand, Either<Error, Unit>>
 {
     public async Task<Either<Error, Unit>> Handle(DeleteCommand request, CancellationToken ct)
     {
-        var result = await identityService.Delete(request.Id);
-
-        return result;
+        if (currentUser.Id == null)
+        {
+            return new UnauthorizedError("User is not authenticated");
+        }
+        
+        return await identityService.Delete(currentUser.Id.Value);
     }
 }

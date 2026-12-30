@@ -5,4 +5,4 @@ using Unit = LanguageExt.Unit;
 
 namespace HabitChallenge.Application.Auth.Commands.Delete;
 
-public record DeleteCommand(Guid Id) : IRequest<Either<Error, Unit>>;
+public record DeleteCommand() : IRequest<Either<Error, Unit>>;
