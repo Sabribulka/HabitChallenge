@@ -23,7 +23,8 @@ public class ChallengesController(ISender sender) : ControllerBase
     public async Task<ActionResult<Guid>> Post(CreateChallengeCommand request, CancellationToken ct)
     {
         var result = await sender.Send(request, ct);
-        return CreatedAtAction(nameof(GetById), new { id = result }, result);
+        
+        return result.Match<ActionResult>(id => CreatedAtAction(nameof(GetById),new {id}, id), (error) => ToErrorResult(error));
     }
 
     [HttpGet]
@@ -60,12 +61,14 @@ public class ChallengesController(ISender sender) : ControllerBase
         return result.Match<IActionResult>(Right: _ => NoContent(), Left: ToErrorResult);
     }
 
-    private IActionResult ToErrorResult(Error error)
+    private ActionResult ToErrorResult(Error error)
     {
         switch (error)
         {
             case NotFoundError:
                 return Problem(detail: error.Message, statusCode: StatusCodes.Status404NotFound);
+            case UnauthorizedError:
+                return Problem(detail: error.Message, statusCode: StatusCodes.Status401Unauthorized);
             default: return Problem(statusCode: StatusCodes.Status500InternalServerError);
         }
     }

@@ -64,4 +64,11 @@ public class IdentityService(UserManager<ApplicationUser> userManager) : IIdenti
 
         return new ConflictError("A user already deleted");
     }
+
+    public async Task<bool> Exists(Guid id)
+    {
+        var user = await userManager.FindByIdAsync(id.ToString());
+
+        return user != null;
+    }
 }

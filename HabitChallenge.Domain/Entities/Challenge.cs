@@ -12,14 +12,16 @@ public class Challenge
     public ChallengeStatus Status { get;  private set; }
     public DateTime CreatedAt { get; private set; }
     public DateTime? UpdatedAt { get; private set; }
+    public Guid? CreatedById { get; private set; }
     
-    public Challenge(string title, string description,int durationDays, int pointsReward, ChallengeStatus status = ChallengeStatus.Draft)
+    public Challenge(string title, string description,int durationDays, int pointsReward, Guid? createdById, ChallengeStatus status = ChallengeStatus.Draft)
     {
         Id = Guid.NewGuid();
         Title = title;
         Description = description;
         DurationDays = durationDays;
         PointsReward = pointsReward;
+        CreatedById = createdById;
         Status = status;
         CreatedAt = DateTime.UtcNow;
     }

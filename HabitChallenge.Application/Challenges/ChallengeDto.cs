@@ -12,4 +12,5 @@ public class ChallengeDto
     public ChallengeStatus Status { get;  init; }
     public DateTime CreatedAt { get; init; }
     public DateTime? UpdatedAt { get; init; }
+    public Guid? CreatedById { get; init; }
 }
