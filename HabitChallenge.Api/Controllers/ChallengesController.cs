@@ -67,6 +67,9 @@ public class ChallengesController(ISender sender) : ControllerBase
         {
             case NotFoundError:
                 return Problem(detail: error.Message, statusCode: StatusCodes.Status404NotFound);
+            case ForbiddenError:
+                return Problem(detail: error.Message, statusCode: StatusCodes.Status403Forbidden);
+            
             case UnauthorizedError:
                 return Problem(detail: error.Message, statusCode: StatusCodes.Status401Unauthorized);
             default: return Problem(statusCode: StatusCodes.Status500InternalServerError);

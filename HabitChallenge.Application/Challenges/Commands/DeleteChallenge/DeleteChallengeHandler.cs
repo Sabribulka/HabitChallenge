@@ -8,7 +8,7 @@ using static LanguageExt.Prelude;
 
 namespace HabitChallenge.Application.Challenges.Commands.DeleteChallenge;
 
-public class DeleteChallengeHandler(IAppDbContext db) : IRequestHandler<DeleteChallengeCommand, Either<Error, Unit>>
+public class DeleteChallengeHandler(IAppDbContext db, ICurrentUser currentUser) : IRequestHandler<DeleteChallengeCommand, Either<Error, Unit>>
 {
     public async Task<Either<Error, Unit>> Handle(DeleteChallengeCommand request, CancellationToken ct)
     {
@@ -19,6 +19,11 @@ public class DeleteChallengeHandler(IAppDbContext db) : IRequestHandler<DeleteCh
             return new NotFoundError($"Challenge {request.Id} not found");
         }
 
+        if (challenge.CreatedById != currentUser.Id)
+        {
+            return new ForbiddenError("You can't remove this challenge");
+        }
+        
         db.Challenges.Remove(challenge);
         
         await db.SaveChangesAsync(ct);

@@ -9,7 +9,7 @@ using static LanguageExt.Prelude;
 
 namespace HabitChallenge.Application.Challenges.Commands.UpdateChallenge;
 
-public class UpdateChallengeHandler(IAppDbContext db) : IRequestHandler<UpdateChallengeCommand, Either<Error, Unit>>
+public class UpdateChallengeHandler(IAppDbContext db, ICurrentUser currentUser) : IRequestHandler<UpdateChallengeCommand, Either<Error, Unit>>
 {
     public async Task<Either<Error, Unit>> Handle(UpdateChallengeCommand request, CancellationToken ct)
     {
@@ -19,7 +19,12 @@ public class UpdateChallengeHandler(IAppDbContext db) : IRequestHandler<UpdateCh
         {
             return new NotFoundError($"Challenge {request.Id} not found");
         }
-        
+
+        if (challenge.CreatedById != currentUser.Id)
+        {
+            return new ForbiddenError("You can't edit this challenge");
+        }
+
         challenge.Update(request.Title, request.Description, request.DurationDays, request.PointsReward);
         
         await db.SaveChangesAsync(ct);
